@@ -17,8 +17,10 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.mayank.Event.domain.dto.CreateStaffInvitationRequestDto;
+import com.mayank.Event.domain.dto.CreateStaffRequestDto;
 import com.mayank.Event.domain.dto.EventStaffResponseDto;
 import com.mayank.Event.domain.dto.StaffInvitationResponseDto;
+import com.mayank.Event.domain.dto.StaffRequestResponseDto;
 import com.mayank.Event.mapper.StaffInvitationMapper;
 import com.mayank.Event.services.StaffInvitationService;
 
@@ -42,6 +44,16 @@ public class StaffInvitationController {
 		return ResponseEntity.status(HttpStatus.CREATED).body(mapper.toDto(invitation));
 	}
 
+	@GetMapping("/events/{eventId}/staff/invitations")
+	@PreAuthorize("hasRole('ORGANIZER')")
+	public ResponseEntity<List<StaffInvitationResponseDto>> listInvitations(
+			@AuthenticationPrincipal Jwt jwt, @PathVariable UUID eventId) {
+		var result = service.listForEvent(UUID.fromString(jwt.getSubject()), eventId).stream()
+				.map(mapper::toDto)
+				.toList();
+		return ResponseEntity.ok(result);
+	}
+
 	@GetMapping("/events/{eventId}/staff")
 	@PreAuthorize("hasRole('ORGANIZER')")
 	public ResponseEntity<List<EventStaffResponseDto>> listStaff(
@@ -54,7 +66,6 @@ public class StaffInvitationController {
 	}
 
 	@GetMapping("/staff/invitations/me")
-	@PreAuthorize("hasRole('CUSTOMER') or hasRole('STAFF')")
 	public ResponseEntity<List<StaffInvitationResponseDto>> listMine(@AuthenticationPrincipal Jwt jwt) {
 		var result = service.listMine(UUID.fromString(jwt.getSubject())).stream().map(mapper::toDto).toList();
 		return ResponseEntity.ok(result);
@@ -82,5 +93,53 @@ public class StaffInvitationController {
 	public ResponseEntity<Void> revoke(@AuthenticationPrincipal Jwt jwt, @PathVariable UUID invitationId) {
 		service.revoke(UUID.fromString(jwt.getSubject()), invitationId);
 		return ResponseEntity.noContent().build();
+	}
+
+	@PostMapping("/events/{eventId}/staff/requests")
+	public ResponseEntity<StaffRequestResponseDto> createRequest(
+			@AuthenticationPrincipal Jwt jwt,
+			@PathVariable UUID eventId,
+			@Valid @RequestBody(required = false) CreateStaffRequestDto request) {
+		String message = request == null ? null : request.message();
+		var created = service.createRequest(UUID.fromString(jwt.getSubject()), eventId, message);
+		return ResponseEntity.status(HttpStatus.CREATED).body(mapper.toRequestDto(created));
+	}
+
+	@GetMapping("/staff/requests/me")
+	public ResponseEntity<List<StaffRequestResponseDto>> listMyRequests(@AuthenticationPrincipal Jwt jwt) {
+		var result = service.listMyRequests(UUID.fromString(jwt.getSubject())).stream()
+				.map(mapper::toRequestDto)
+				.toList();
+		return ResponseEntity.ok(result);
+	}
+
+	@GetMapping("/events/{eventId}/staff/requests")
+	@PreAuthorize("hasRole('ORGANIZER')")
+	public ResponseEntity<List<StaffRequestResponseDto>> listEventRequests(
+			@AuthenticationPrincipal Jwt jwt, @PathVariable UUID eventId) {
+		var result = service.listRequestsForEvent(UUID.fromString(jwt.getSubject()), eventId).stream()
+				.map(mapper::toRequestDto)
+				.toList();
+		return ResponseEntity.ok(result);
+	}
+
+	@PostMapping("/events/{eventId}/staff/requests/{requestId}/approve")
+	@PreAuthorize("hasRole('ORGANIZER')")
+	public ResponseEntity<StaffRequestResponseDto> approveRequest(
+			@AuthenticationPrincipal Jwt jwt,
+			@PathVariable UUID eventId,
+			@PathVariable UUID requestId) {
+		var updated = service.approveRequest(UUID.fromString(jwt.getSubject()), eventId, requestId);
+		return ResponseEntity.ok(mapper.toRequestDto(updated));
+	}
+
+	@PostMapping("/events/{eventId}/staff/requests/{requestId}/reject")
+	@PreAuthorize("hasRole('ORGANIZER')")
+	public ResponseEntity<StaffRequestResponseDto> rejectRequest(
+			@AuthenticationPrincipal Jwt jwt,
+			@PathVariable UUID eventId,
+			@PathVariable UUID requestId) {
+		var updated = service.rejectRequest(UUID.fromString(jwt.getSubject()), eventId, requestId);
+		return ResponseEntity.ok(mapper.toRequestDto(updated));
 	}
 }
