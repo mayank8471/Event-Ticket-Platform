@@ -1,4 +1,4 @@
-package com.mayank.Event.Entity;
+package com.mayank.Event.entities;
 
 import java.time.LocalDateTime;
 import java.util.ArrayList;
@@ -9,10 +9,12 @@ import java.util.UUID;
 import org.springframework.data.annotation.CreatedDate;
 import org.springframework.data.annotation.LastModifiedBy;
 import org.springframework.data.annotation.LastModifiedDate;
+import org.springframework.data.jpa.domain.support.AuditingEntityListener;
 
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
+import jakarta.persistence.EntityListeners;
 import jakarta.persistence.FetchType;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
@@ -33,6 +35,7 @@ import lombok.Setter;
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
+@EntityListeners(AuditingEntityListener.class)
 @Table(name = "ticket_type")
 public class TicketType {
 
@@ -46,6 +49,9 @@ public class TicketType {
 
 	@Column(name = "price", nullable = false)
 	private Double price;
+
+	
+	private String description;
 
 	@Column(name = "total_available")
 	private Integer totalAvailable;
@@ -67,7 +73,7 @@ public class TicketType {
 
 	@Override
 	public int hashCode() {
-		return Objects.hash(createdAt, id, name, price, totalAvailable, updatedAt);
+		return Objects.hash(createdAt, description, id, name, price, totalAvailable, updatedAt);
 	}
 
 	@Override
@@ -79,8 +85,16 @@ public class TicketType {
 		if (getClass() != obj.getClass())
 			return false;
 		TicketType other = (TicketType) obj;
-		return Objects.equals(createdAt, other.createdAt) && Objects.equals(id, other.id)
-				&& Objects.equals(name, other.name) && Objects.equals(price, other.price)
-				&& Objects.equals(totalAvailable, other.totalAvailable) && Objects.equals(updatedAt, other.updatedAt);
+		return Objects.equals(createdAt, other.createdAt) && Objects.equals(description, other.description)
+				&& Objects.equals(id, other.id) && Objects.equals(name, other.name)
+				&& Objects.equals(price, other.price) && Objects.equals(totalAvailable, other.totalAvailable)
+				&& Objects.equals(updatedAt, other.updatedAt);
 	}
+
+	
 }
+
+
+
+
+

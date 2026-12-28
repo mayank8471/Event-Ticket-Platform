@@ -1,4 +1,4 @@
-package com.mayank.Event.Entity;
+package com.mayank.Event.entities;
 
 import java.time.LocalDateTime;
 import java.util.ArrayList;
@@ -9,12 +9,14 @@ import java.util.UUID;
 import org.springframework.data.annotation.CreatedDate;
 import org.springframework.data.annotation.LastModifiedBy;
 import org.springframework.data.annotation.LastModifiedDate;
+import org.springframework.data.jpa.domain.support.AuditingEntityListener;
 
 import com.mayank.Event.domain.EventStatusEnum;
 
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
+import jakarta.persistence.EntityListeners;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
 import jakarta.persistence.FetchType;
@@ -38,6 +40,7 @@ import lombok.Setter;
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
+@EntityListeners(AuditingEntityListener.class)
 @Table(name = "events")
 public class Event {
 
@@ -48,13 +51,13 @@ public class Event {
 	@Column(name = "name", nullable = false)
 	private String name;
 
-	@Column(name = "start_date", nullable = false)
-	private LocalDateTime startDate;
+	@Column(name = "start_date")
+	private LocalDateTime start;
 
-	@Column(name = "end_date", nullable = false)
-	private LocalDateTime endDate;
+	@Column(name = "end_date")
+	private LocalDateTime end;
 
-	@Column(name = "description", nullable = false)
+	@Column(name = "description")
 	private String description;
 
 	@Column(name = "venue", nullable = false)
@@ -65,10 +68,11 @@ public class Event {
 	private EventStatusEnum status;
 
 	@Column(name = "sales_start_date", nullable = true)
-	private LocalDateTime salesStartDate;
+	private LocalDateTime salesStart;
 
 	@Column(name = "end_start_date", nullable = true)
-	private LocalDateTime endStartDate;
+	private LocalDateTime salesEnd
+;
 
 	@ManyToOne(fetch = FetchType.LAZY)
 	@JoinColumn(name = "organizer_id")
@@ -80,8 +84,8 @@ public class Event {
 	@ManyToMany(mappedBy = "staffingEvents")
 	private List<User> staff = new ArrayList<>();
 
-	@OneToMany(mappedBy = "event", cascade = CascadeType.ALL)
-	private List<TicketType> ticketType = new ArrayList<>();
+	@OneToMany(mappedBy = "event", cascade = CascadeType.ALL, orphanRemoval = true)
+	private List<TicketType> ticketTypes = new ArrayList<>();
 
 	@CreatedDate
 	@Column(name = "created_at", updatable = false, nullable = false)
@@ -93,8 +97,8 @@ public class Event {
 
 	@Override
 	public int hashCode() {
-		return Objects.hash(createdAt, description, endDate, endStartDate, id, name, salesStartDate, startDate, status,
-				updatedAt, venue);
+		return Objects.hash(createdAt, description, end, id, name, salesEnd, salesStart, start, status, updatedAt,
+				venue);
 	}
 
 	@Override
@@ -107,11 +111,14 @@ public class Event {
 			return false;
 		Event other = (Event) obj;
 		return Objects.equals(createdAt, other.createdAt) && Objects.equals(description, other.description)
-				&& Objects.equals(endDate, other.endDate) && Objects.equals(endStartDate, other.endStartDate)
-				&& Objects.equals(id, other.id) && Objects.equals(name, other.name)
-				&& Objects.equals(salesStartDate, other.salesStartDate) && Objects.equals(startDate, other.startDate)
-				&& status == other.status && Objects.equals(updatedAt, other.updatedAt)
-				&& Objects.equals(venue, other.venue);
+				&& Objects.equals(end, other.end) && Objects.equals(id, other.id) && Objects.equals(name, other.name)
+				&& Objects.equals(salesEnd, other.salesEnd) && Objects.equals(salesStart, other.salesStart)
+				&& Objects.equals(start, other.start) && status == other.status
+				&& Objects.equals(updatedAt, other.updatedAt) && Objects.equals(venue, other.venue);
 	}
+
+
+	
+	
 
 }
