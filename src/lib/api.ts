@@ -11,6 +11,7 @@ import {
   PublishedEventSummary,
   SpringBootPagination,
   StaffInvitation,
+  StaffRequest,
   TicketDetails,
   TicketSummary,
   TicketValidationRequest,
@@ -418,4 +419,68 @@ export const removeEventStaff = async (accessToken: string, eventId: string, sta
     method: "DELETE", headers: { Authorization: `Bearer ${accessToken}` },
   });
   if (!response.ok) await throwResponseError(response, "Unable to remove staff member");
+};
+
+export const listEventInvitations = async (accessToken: string, eventId: string): Promise<StaffInvitation[]> => {
+  const response = await fetch(`/api/v1/events/${eventId}/staff/invitations`, {
+    headers: { Authorization: `Bearer ${accessToken}` },
+  });
+  if (!response.ok) await throwResponseError(response, "Unable to load invitations");
+  return await response.json() as StaffInvitation[];
+};
+
+export const createStaffRequest = async (
+  accessToken: string,
+  eventId: string,
+  message?: string,
+): Promise<StaffRequest> => {
+  const response = await fetch(`/api/v1/events/${eventId}/staff/requests`, {
+    method: "POST",
+    headers: { Authorization: `Bearer ${accessToken}`, "Content-Type": "application/json" },
+    body: JSON.stringify({ message: message?.trim() || undefined }),
+  });
+  if (!response.ok) await throwResponseError(response, "Unable to submit staff request");
+  return await response.json() as StaffRequest;
+};
+
+export const listMyStaffRequests = async (accessToken: string): Promise<StaffRequest[]> => {
+  const response = await fetch("/api/v1/staff/requests/me", {
+    headers: { Authorization: `Bearer ${accessToken}` },
+  });
+  if (!response.ok) await throwResponseError(response, "Unable to load your staff requests");
+  return await response.json() as StaffRequest[];
+};
+
+export const listEventStaffRequests = async (accessToken: string, eventId: string): Promise<StaffRequest[]> => {
+  const response = await fetch(`/api/v1/events/${eventId}/staff/requests`, {
+    headers: { Authorization: `Bearer ${accessToken}` },
+  });
+  if (!response.ok) await throwResponseError(response, "Unable to load staff requests");
+  return await response.json() as StaffRequest[];
+};
+
+export const approveStaffRequest = async (
+  accessToken: string,
+  eventId: string,
+  requestId: string,
+): Promise<StaffRequest> => {
+  const response = await fetch(`/api/v1/events/${eventId}/staff/requests/${requestId}/approve`, {
+    method: "POST",
+    headers: { Authorization: `Bearer ${accessToken}` },
+  });
+  if (!response.ok) await throwResponseError(response, "Unable to approve staff request");
+  return await response.json() as StaffRequest;
+};
+
+export const rejectStaffRequest = async (
+  accessToken: string,
+  eventId: string,
+  requestId: string,
+): Promise<StaffRequest> => {
+  const response = await fetch(`/api/v1/events/${eventId}/staff/requests/${requestId}/reject`, {
+    method: "POST",
+    headers: { Authorization: `Bearer ${accessToken}` },
+  });
+  if (!response.ok) await throwResponseError(response, "Unable to reject staff request");
+  return await response.json() as StaffRequest;
 };

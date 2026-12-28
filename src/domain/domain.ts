@@ -271,3 +271,22 @@ export interface EventStaffMember {
   name: string;
   email: string;
 }
+
+export enum StaffRequestStatus {
+  PENDING = "PENDING",
+  APPROVED = "APPROVED",
+  REJECTED = "REJECTED",
+}
+
+export interface StaffRequest {
+  id: string;
+  eventId: string;
+  eventName: string;
+  requesterId: string;
+  requesterName: string;
+  requesterEmail: string;
+  message?: string;
+  status: StaffRequestStatus;
+  createdAt: string;
+  updatedAt: string;
+}

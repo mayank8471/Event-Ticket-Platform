@@ -125,7 +125,7 @@ const NavBar: React.FC<NavBarProps> = ({ variant = "auto" }) => {
           onClick={() => setMobileOpen(false)}
           className={navLinkClass(isActive("/staff/invitations"))}
         >
-          <span>Invitations</span>
+          <span>Staff Requests</span>
         </Link>
       )}
     </>

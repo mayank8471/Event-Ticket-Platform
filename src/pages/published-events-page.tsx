@@ -11,7 +11,8 @@ import {
   PublishedEventTicketTypeDetails,
 } from "@/domain/domain";
 import { useSavedEvents } from "@/hooks/use-saved-events";
-import { getPublishedEvent } from "@/lib/api";
+import { useRoles } from "@/hooks/use-roles";
+import { createStaffRequest, getPublishedEvent } from "@/lib/api";
 import {
   copyToClipboard,
   downloadCalendarInvite,
@@ -29,12 +30,16 @@ import {
   Share2,
   ShieldCheck,
   Ticket,
+  UserPlus,
 } from "lucide-react";
 import { useEffect, useState } from "react";
+import { useAuth } from "react-oidc-context";
 import { Link, useParams } from "react-router";
 
 const PublishedEventsPage: React.FC = () => {
   const { id } = useParams();
+  const { isAuthenticated, user, signinRedirect } = useAuth();
+  const { isOrganizer } = useRoles();
   const { isSaved, toggleSaved } = useSavedEvents();
   const { toast } = useToast();
 
@@ -46,6 +51,7 @@ const PublishedEventsPage: React.FC = () => {
     PublishedEventTicketTypeDetails | undefined
   >();
   const [copied, setCopied] = useState(false);
+  const [requestingStaff, setRequestingStaff] = useState(false);
 
   useEffect(() => {
     if (!id) {
@@ -113,6 +119,26 @@ const PublishedEventsPage: React.FC = () => {
         : "Removed from saved events",
       "info",
     );
+  };
+
+  const handleRequestStaff = async () => {
+    if (!publishedEvent) return;
+    if (!isAuthenticated || !user?.access_token) {
+      void signinRedirect();
+      return;
+    }
+    try {
+      setRequestingStaff(true);
+      await createStaffRequest(user.access_token, publishedEvent.id);
+      toast("Staff request submitted! Waiting for organizer approval.");
+    } catch (err) {
+      toast(
+        err instanceof Error ? err.message : "Unable to submit staff request",
+        "error",
+      );
+    } finally {
+      setRequestingStaff(false);
+    }
   };
 
   if (error) {
@@ -242,6 +268,20 @@ const PublishedEventsPage: React.FC = () => {
                   >
                     <CalendarPlus className="h-4 w-4 mr-1.5" />
                     Add to Calendar
+                  </Button>
+                )}
+
+                {!isOrganizer && (
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    disabled={requestingStaff}
+                    onClick={handleRequestStaff}
+                    className="border-purple-500/40 bg-purple-500/10 text-purple-200 hover:bg-purple-500/20 cursor-pointer"
+                  >
+                    <UserPlus className="h-4 w-4 mr-1.5" />
+                    {requestingStaff ? "Requesting..." : "Join as Staff"}
                   </Button>
                 )}
               </div>
