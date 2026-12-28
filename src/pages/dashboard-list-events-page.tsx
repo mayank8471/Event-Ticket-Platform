@@ -26,12 +26,14 @@ import {
 import { deleteEvent, listEvents } from "@/lib/api";
 import {
   AlertCircle,
+  BarChart3,
   Calendar,
   Clock,
   Edit,
   MapPin,
   Tag,
   Trash,
+  Users,
 } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
 import { useAuth } from "react-oidc-context";
@@ -174,7 +176,16 @@ const DashboardListEventsPage: React.FC = () => {
             <h1 className="text-2xl font-bold">Your Events</h1>
             <p>Events you have created</p>
           </div>
-          <div>
+          <div className="flex items-center gap-2">
+            <Link to="/dashboard/analytics">
+              <Button
+                variant="outline"
+                className="border-gray-700 bg-gray-900 text-gray-200 hover:bg-gray-800 cursor-pointer"
+              >
+                <BarChart3 className="h-4 w-4 mr-1.5" />
+                Analytics
+              </Button>
+            </Link>
             <Link to="/dashboard/events/create">
               <Button className="bg-purple-700 hover:bg-purple-500 cursor-pointer">
                 Create Event
@@ -253,6 +264,17 @@ const DashboardListEventsPage: React.FC = () => {
                 </div>
               </CardContent>
               <CardFooter className="flex justify-end gap-2">
+                <Link to={`/dashboard/events/${eventItem.id}/staff`}>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    className="border-gray-700 bg-gray-800 text-gray-200 hover:bg-gray-700 cursor-pointer"
+                    title="Manage event staff"
+                  >
+                    <Users className="h-4 w-4 mr-1.5" />
+                    Staff
+                  </Button>
+                </Link>
                 <Link to={`/dashboard/events/update/${eventItem.id}`}>
                   <Button
                     type="button"

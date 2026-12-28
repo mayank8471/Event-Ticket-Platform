@@ -316,24 +316,6 @@ export const getOrganizerAnalytics = async (
   return (await response.json()) as OrganizerAnalytics;
 };
 
-export const applyOrganizer = async (
-  accessToken: string,
-  request: OrganizerApplication,
-): Promise<void> => {
-  const response = await fetch("/api/v1/organizer-applications", {
-    method: "POST",
-    headers: {
-      Authorization: `Bearer ${accessToken}`,
-      "Content-Type": "application/json",
-    },
-    body: JSON.stringify(request),
-  });
-
-  if (!response.ok) {
-    await throwResponseError(response, "Unable to apply for organizer");
-  }
-};
-
 export const submitOrganizerApplication = async (
   accessToken: string,
   request: { organizationName: string; contactNumber: string; description: string },
