@@ -1,34 +1,87 @@
-
 services:
   db:
-    image: postgres:latest
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: event
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-mayank9956}
+      TZ: Asia/Kolkata
     ports:
       - "5432:5432"
-    restart: always
-    environment:
-      POSTGRES_PASSWORD: mayank9956
-      TZ: Asia/Kolkata
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d event"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
 
+  keycloak:
+    image: quay.io/keycloak/keycloak:26.1
+    restart: unless-stopped
+    command:
+      - start-dev
+      - --import-realm
+    environment:
+      KC_BOOTSTRAP_ADMIN_USERNAME: ${KEYCLOAK_ADMIN_USERNAME:-admin}
+      KC_BOOTSTRAP_ADMIN_PASSWORD: ${KEYCLOAK_ADMIN_PASSWORD:-admin}
+      KC_HOSTNAME: localhost
+      KC_HOSTNAME_PORT: 9090
+    ports:
+      - "9090:8080"
+    volumes:
+      - keycloak-data:/opt/keycloak/data
+
+  backend:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+      keycloak:
+        condition: service_started
+    environment:
+      POSTGRES_URL: jdbc:postgresql://db:5432/event?options=-c%20TimeZone=UTC
+      POSTGRES_USERNAME: postgres
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-mayank9956}
+      KEYCLOAK_ISSUER_URI: http://localhost:9090/realms/event-ticket-app
+      KEYCLOAK_JWK_SET_URI: http://keycloak:8080/realms/event-ticket-app/protocol/openid-connect/certs
+      KEYCLOAK_ADMIN_SERVER_URL: http://keycloak:8080
+      KEYCLOAK_ADMIN_REALM: event-ticket-app
+      KEYCLOAK_ADMIN_CLIENT_ID: ${KEYCLOAK_ADMIN_CLIENT_ID:-}
+      KEYCLOAK_ADMIN_CLIENT_SECRET: ${KEYCLOAK_ADMIN_CLIENT_SECRET:-}
+      SMTP_HOST: ${SMTP_HOST:-localhost}
+      SMTP_PORT: ${SMTP_PORT:-1025}
+      SMTP_USERNAME: ${SMTP_USERNAME:-}
+      SMTP_PASSWORD: ${SMTP_PASSWORD:-}
+      SMTP_AUTH: ${SMTP_AUTH:-false}
+      SMTP_STARTTLS: ${SMTP_STARTTLS:-false}
+      SMTP_FROM: ${SMTP_FROM:-no-reply@event-ticket-app.local}
+      FRONTEND_BASE_URL: http://localhost:5173
+    ports:
+      - "8080:8080"
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    depends_on:
+      - backend
+    ports:
+      - "5173:80"
 
   adminer:
     image: adminer:latest
-    restart: always
+    restart: unless-stopped
     ports:
-      - 8888:8080
-  
-  keycloak:
-    image: quay.io/keycloak/keycloak:latest
-    ports:
-      - "9090:8080"
-    environment:
-      KC_BOOTSTRAP_ADMIN_USERNAME: admin
-      KC_BOOTSTRAP_ADMIN_PASSWORD: admin
-    volumes:
-      - keycloak-data:/opt/keycloak/data
-    command:
-      - start-dev
-      - --db=dev-file
+      - "8888:8080"
+    depends_on:
+      - db
 
 volumes:
-    keycloak-data:
-      driver: local
+  postgres-data:
+  keycloak-data:
