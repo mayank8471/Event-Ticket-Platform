@@ -36,7 +36,7 @@ class EventServiceImplTest {
 	private final UserRepository userRepository = mock(UserRepository.class);
 	private final EventRepository eventRepository = mock(EventRepository.class);
 	private final TicketRepository ticketRepository = mock(TicketRepository.class);
-	private final EventServiceImpl eventService = new EventServiceImpl(userRepository, eventRepository);
+	private final EventServiceImpl eventService = new EventServiceImpl(userRepository, eventRepository, ticketRepository);
 
 	@Test
 	void createEventRejectsEndBeforeStart() {

@@ -1,5 +1,6 @@
 package com.mayank.Event.repository;
 
+import java.util.List;
 import java.util.UUID;
 import java.util.Optional;
 
@@ -16,4 +17,6 @@ public interface TicketRepository extends JpaRepository<Ticket, UUID> {
 	Optional<Ticket> findByIdAndPurchaser_Id(UUID ticketId, UUID purchaserId);
 
 	long countByTicketType_IdAndStatus(UUID ticketTypeId, TicketStatusEnum status);
+
+	List<Ticket> findByTicketType_Event_Organizer_IdAndStatus(UUID organizerId, TicketStatusEnum status);
 }

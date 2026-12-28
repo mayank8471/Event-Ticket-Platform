@@ -15,6 +15,7 @@ import lombok.NoArgsConstructor;
 public class PublishedEventDetailsResponseDto {
 	private UUID id;
 	private String name;
+	private String description;
 	private LocalDateTime start;
 	private LocalDateTime end;
 	private String venue;

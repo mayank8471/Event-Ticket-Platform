@@ -28,7 +28,7 @@ public class SecurityConfig {
 				.requestMatchers(HttpMethod.POST, "/api/v1/events").hasRole("ORGANIZER")
 				.requestMatchers(HttpMethod.PUT, "/api/v1/events/{eventId}").hasRole("ORGANIZER")
 				.requestMatchers(HttpMethod.DELETE, "/api/v1/events/{eventId}").hasRole("ORGANIZER")
-				.requestMatchers(HttpMethod.GET, "/api/v1/events", "/api/v1/events/{eventId}").hasRole("ORGANIZER")
+				.requestMatchers(HttpMethod.GET, "/api/v1/events", "/api/v1/events/analytics", "/api/v1/events/{eventId}").hasRole("ORGANIZER")
 				.requestMatchers("/api/v1/ticket-validations/**").hasAnyRole("ORGANIZER", "STAFF")
 				.requestMatchers("/api/v1/events/*/staff/invitations", "/api/v1/events/*/staff", "/api/v1/events/*/staff/*", "/api/v1/staff/invitations/*")
 					.authenticated()

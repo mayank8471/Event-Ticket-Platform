@@ -6,6 +6,7 @@ import java.util.UUID;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 
+import com.mayank.Event.domain.dto.OrganizerAnalyticsResponseDto;
 import com.mayank.Event.domain.req.CreateEventRequest;
 import com.mayank.Event.domain.req.UpdateEventRequest;
 import com.mayank.Event.entities.Event;
@@ -27,5 +28,7 @@ public interface EventService {
 	Page<Event> searchPublishedEvents(String query, Pageable pageable);
 
 	Optional<Event> getPublishedEvent(UUID id);
+
+	OrganizerAnalyticsResponseDto getOrganizerAnalytics(UUID organizerId);
 	
 }

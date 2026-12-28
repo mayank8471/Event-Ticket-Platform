@@ -21,6 +21,7 @@ import com.mayank.Event.domain.dto.CreateEventReqDto;
 import com.mayank.Event.domain.dto.CreateEventResponseDto;
 import com.mayank.Event.domain.dto.GetEventDetailsResponseDto;
 import com.mayank.Event.domain.dto.ListEventResponseDto;
+import com.mayank.Event.domain.dto.OrganizerAnalyticsResponseDto;
 import com.mayank.Event.domain.dto.UpdateEventReqDto;
 import com.mayank.Event.domain.dto.UpdateEventResponseDto;
 import com.mayank.Event.domain.req.CreateEventRequest;
@@ -46,8 +47,6 @@ public class EventController {
 			@AuthenticationPrincipal Jwt jwt, @Valid @RequestBody CreateEventReqDto createEventReqDto) {
 
 		CreateEventRequest createEventReq = eventMapper.fromDto(createEventReqDto);
-		System.out.println(createEventReq.getDescription());
-		System.out.println(createEventReqDto.getDescription());
 		UUID userId = parseId(jwt);
 
 		Event createdEvent = service.createEvent(userId, createEventReq);
@@ -93,6 +92,11 @@ public class EventController {
 		return ResponseEntity.noContent().build();
 		
 	}
+	@GetMapping("/analytics")
+	public ResponseEntity<OrganizerAnalyticsResponseDto> getAnalytics(@AuthenticationPrincipal Jwt jwt) {
+		return ResponseEntity.ok(service.getOrganizerAnalytics(parseId(jwt)));
+	}
+
 	@GetMapping("/{eventId}")
 	public ResponseEntity<GetEventDetailsResponseDto> getEvent(@AuthenticationPrincipal Jwt jwt,
 			@PathVariable UUID eventId) {

@@ -28,7 +28,8 @@ public class GlobalExceptionHandler {
 	public ResponseEntity<ErrorDto> handleEventUpdateExceptionException(EventUpdateException ex){
 		log.error("Caught EventUpdateException", ex);
 		ErrorDto err = new ErrorDto();
-		err.setError("Unable to update Event");
+		String message = ex.getMessage();
+		err.setError(message == null || message.isBlank() ? "Unable to update Event" : message);
 		return new ResponseEntity<ErrorDto>(err,HttpStatus.BAD_REQUEST);
 	}
 	
